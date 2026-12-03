@@ -1,10 +1,25 @@
 import { describe, expect, test } from 'vitest';
 import express from 'express';
 import request from 'supertest';
+import { PDFDocument } from 'pdf-lib';
 import appRouter from '../../server/index.js';
 import { W8BenFieldsDefinition } from '../../server/lib/tax-forms/w8-ben.js';
 
 const encodeValues = (values: Record<string, unknown>) => Buffer.from(JSON.stringify(values)).toString('base64');
+
+const fetchPDFForm = async (app: express.Express, formType: string, values: Record<string, unknown>) => {
+  const response = await request(app)
+    .get(`/tax-forms/${formType}.pdf?values=${encodeURIComponent(encodeValues(values))}`)
+    .buffer(true)
+    .parse((res, callback) => {
+      const chunks: Buffer[] = [];
+      res.on('data', chunk => chunks.push(Buffer.from(chunk)));
+      res.on('end', () => callback(null, Buffer.concat(chunks)));
+    });
+  expect(response.status).toBe(200);
+  const pdfDoc = await PDFDocument.load(response.body as Buffer);
+  return pdfDoc.getForm();
+};
 
 describe('Tax forms', () => {
   const app = express();
@@ -47,12 +62,70 @@ describe('Tax forms', () => {
       expect(response.headers['content-type']).toContain('application/pdf');
     });
 
+    describe('foreign tax identifying number (lines 6a/6b)', () => {
+      const values = {
+        beneficialOwner: { firstName: 'John', lastName: 'Doe' },
+        countryOfCitizenship: 'FR',
+        residenceAddress: { country: 'FR', structured: { address1: '1 Rue de Paris', city: 'Paris' } },
+        dateOfBirth: '1990-01-01',
+        signer: { firstName: 'John', lastName: 'Doe' },
+        isSignerTheBeneficialOwner: true,
+      };
+
+      test('fills the FTIN and leaves 6b unchecked', async () => {
+        const form = await fetchPDFForm(app, 'W8_BEN', {
+          ...values,
+          taxpayerIdentificationNumberForeign: '123456789',
+          ftinNotLegallyRequired: false,
+        });
+        expect(form.getTextField('topmostSubform[0].Page1[0].f_10[0]').getText()).toBe('123456789');
+        expect(form.getCheckBox('topmostSubform[0].Page1[0].c1_01[0]').isChecked()).toBe(false);
+      });
+
+      test('checks 6b when the FTIN is not legally required', async () => {
+        const form = await fetchPDFForm(app, 'W8_BEN', {
+          ...values,
+          taxpayerIdentificationNumberForeign: 'should not be rendered',
+          ftinNotLegallyRequired: true,
+        });
+        expect(form.getTextField('topmostSubform[0].Page1[0].f_10[0]').getText() ?? '').toBe('');
+        expect(form.getCheckBox('topmostSubform[0].Page1[0].c1_01[0]').isChecked()).toBe(true);
+      });
+    });
+
     test('strips dashes from the US taxpayer identification number', () => {
       const field = W8BenFieldsDefinition.taxpayerIdentificationNumberUS as unknown as {
         transform: (value: string | undefined) => string;
       };
       expect(field.transform('123-45-6789')).toBe('123456789');
       expect(field.transform(undefined)).toBe('');
+    });
+  });
+
+  describe('W8_BEN_E', () => {
+    const values = {
+      businessName: 'Acme',
+      businessCountryOfIncorporationOrOrganization: 'FR',
+      businessAddress: { country: 'FR', structured: { address1: '1 Rue de Paris', city: 'Paris' } },
+      chapter3Status: 'Corporation',
+      nffeStatus: 'ActiveNFFE',
+      signer: { firstName: 'John', lastName: 'Doe' },
+    };
+
+    test('fills the FTIN and leaves 9c unchecked', async () => {
+      const form = await fetchPDFForm(app, 'W8_BEN_E', {
+        ...values,
+        taxpayerIdentificationNumberForeign: '123456789',
+        ftinNotLegallyRequired: false,
+      });
+      expect(form.getTextField('topmostSubform[0].Page2[0].Line9b_ReadOrder[0].f2_3[0]').getText()).toBe('123456789');
+      expect(form.getCheckBox('topmostSubform[0].Page2[0].c2_1[0]').isChecked()).toBe(false);
+    });
+
+    test('checks 9c when the FTIN is not legally required', async () => {
+      const form = await fetchPDFForm(app, 'W8_BEN_E', { ...values, ftinNotLegallyRequired: true });
+      expect(form.getTextField('topmostSubform[0].Page2[0].Line9b_ReadOrder[0].f2_3[0]').getText() ?? '').toBe('');
+      expect(form.getCheckBox('topmostSubform[0].Page2[0].c2_1[0]').isChecked()).toBe(true);
     });
   });
 

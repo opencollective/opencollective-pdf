@@ -55,7 +55,11 @@ export const W8BenFieldsDefinition: PDFFieldsDefinition<W8BenTaxFormValues> = {
     formPath: 'topmostSubform[0].Page1[0].f_12[0]',
     transform: (value: string) => (value ? dayjs(value).format('MM/DD/YYYY') : ''),
   },
-  taxpayerIdentificationNumberForeign: 'topmostSubform[0].Page1[0].f_10[0]',
+  taxpayerIdentificationNumberForeign: {
+    formPath: 'topmostSubform[0].Page1[0].f_10[0]',
+    if: (value, values) => !values.ftinNotLegallyRequired,
+  },
+  ftinNotLegallyRequired: 'topmostSubform[0].Page1[0].c1_01[0]', // 6b: Check if FTIN not legally required
   taxpayerIdentificationNumberUS: {
     formPath: 'topmostSubform[0].Page1[0].f_9[0]',
     transform: (value: string | undefined) => (value ? value.replaceAll('-', '') : ''),

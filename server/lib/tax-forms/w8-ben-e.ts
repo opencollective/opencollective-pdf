@@ -68,7 +68,11 @@ export const W8BenEFieldsDefinition: PDFFieldsDefinition<W8BenETaxFormValues> = 
   typeOfLimitationOnBenefitsProvisionsOther: 'topmostSubform[0].Page2[0].f2_10[0]',
   certifyBeneficialOwnerCountry: 'topmostSubform[0].Page2[0].c2_3[0]',
   taxpayerIdentificationNumberUS: 'topmostSubform[0].Page2[0].f2_1[0]',
-  taxpayerIdentificationNumberForeign: 'topmostSubform[0].Page2[0].Line9b_ReadOrder[0].f2_3[0]',
+  taxpayerIdentificationNumberForeign: {
+    formPath: 'topmostSubform[0].Page2[0].Line9b_ReadOrder[0].f2_3[0]',
+    if: (value, values) => !values.ftinNotLegallyRequired,
+  },
+  ftinNotLegallyRequired: 'topmostSubform[0].Page2[0].c2_1[0]', // 9c: Check if FTIN not legally required
   claimsArticleAndParagraph: {
     formPath: 'topmostSubform[0].Page2[0].f2_11[0]',
     if: (value, values) => values.claimsSpecialRatesAndConditions,
