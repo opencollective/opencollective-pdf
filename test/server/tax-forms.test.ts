@@ -82,6 +82,12 @@ describe('Tax forms', () => {
         expect(form.getCheckBox('topmostSubform[0].Page1[0].c1_01[0]').isChecked()).toBe(false);
       });
 
+      test('renders forms stored before 6b was supported (no ftinNotLegallyRequired value)', async () => {
+        const form = await fetchPDFForm(app, 'W8_BEN', { ...values, taxpayerIdentificationNumberForeign: '123456789' });
+        expect(form.getTextField('topmostSubform[0].Page1[0].f_10[0]').getText()).toBe('123456789');
+        expect(form.getCheckBox('topmostSubform[0].Page1[0].c1_01[0]').isChecked()).toBe(false);
+      });
+
       test('checks 6b when the FTIN is not legally required', async () => {
         const form = await fetchPDFForm(app, 'W8_BEN', {
           ...values,
@@ -123,7 +129,11 @@ describe('Tax forms', () => {
     });
 
     test('checks 9c when the FTIN is not legally required', async () => {
-      const form = await fetchPDFForm(app, 'W8_BEN_E', { ...values, ftinNotLegallyRequired: true });
+      const form = await fetchPDFForm(app, 'W8_BEN_E', {
+        ...values,
+        taxpayerIdentificationNumberForeign: 'should not be rendered',
+        ftinNotLegallyRequired: true,
+      });
       expect(form.getTextField('topmostSubform[0].Page2[0].Line9b_ReadOrder[0].f2_3[0]').getText() ?? '').toBe('');
       expect(form.getCheckBox('topmostSubform[0].Page2[0].c2_1[0]').isChecked()).toBe(true);
     });
