@@ -6,6 +6,13 @@ import { NFFEStatus, W8BenETaxFormValues } from './frontend-types.js';
 import { getCountryName } from '../i18n.js';
 import dayjs from '../dayjs.js';
 
+type USOwnerAddress = NonNullable<W8BenETaxFormValues['usOwners']>[number]['address'];
+
+const formatUSOwnerAddress = (address: USOwnerAddress): string => {
+  const { address1, address2, city, zone, postalCode } = address?.structured || {};
+  return [address1, address2, city, zone, postalCode, getCountryName(address?.country)].filter(Boolean).join(', ');
+};
+
 export const W8BenEFieldsDefinition: PDFFieldsDefinition<W8BenETaxFormValues> = {
   businessName: 'topmostSubform[0].Page1[0].f1_1[0]',
   disregardedBusinessName: 'topmostSubform[0].Page1[0].f1_3[0]',
@@ -139,7 +146,21 @@ export const W8BenEFieldsDefinition: PDFFieldsDefinition<W8BenETaxFormValues> = 
   },
   reference: 'topmostSubform[0].Page2[0].f2_4[0]',
   giin: 'topmostSubform[0].Page2[0].Line9a_ReadOrder[0].f2_2[0]',
-  usOwners: 'topmostSubform[0].Page8[0].Table_Part29[0].BodyRow1[0].f8_3[0]',
+  // Part XXIX: one row (name, address, TIN) per substantial U.S. owner. The PDF table has 9 rows.
+  usOwners: {
+    type: 'multi',
+    if: (value, values) => values.nffeStatus === NFFEStatus.PassiveNFFE && Array.isArray(value),
+    fields: Array.from({ length: 9 }, (_, rowIdx) => {
+      const getOwner = (value: unknown) => (value as W8BenETaxFormValues['usOwners'])?.[rowIdx];
+      const getFieldPath = (column: number) =>
+        `topmostSubform[0].Page8[0].Table_Part29[0].BodyRow${rowIdx + 1}[0].f8_${3 + rowIdx * 3 + column}[0]`;
+      return [
+        { formPath: getFieldPath(0), transform: (value: unknown) => getOwner(value)?.name },
+        { formPath: getFieldPath(1), transform: (value: unknown) => formatUSOwnerAddress(getOwner(value)?.address) },
+        { formPath: getFieldPath(2), transform: (value: unknown) => getOwner(value)?.tin },
+      ];
+    }).flat(),
+  },
   certifyStatus: {
     type: 'multi',
     if: (hasCertified: boolean) => hasCertified,

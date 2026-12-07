@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import express from 'express';
 import request from 'supertest';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFForm } from 'pdf-lib';
 import appRouter from '../../server/index.js';
 import { W8BenFieldsDefinition } from '../../server/lib/tax-forms/w8-ben.js';
 
@@ -136,6 +136,83 @@ describe('Tax forms', () => {
       });
       expect(form.getTextField('topmostSubform[0].Page2[0].Line9b_ReadOrder[0].f2_3[0]').getText() ?? '').toBe('');
       expect(form.getCheckBox('topmostSubform[0].Page2[0].c2_1[0]').isChecked()).toBe(true);
+    });
+
+    // Mirrors the values sent by the frontend form, which defaults `usOwners` to an empty array
+    const getW8BenEValues = (overrides: Record<string, unknown> = {}) => ({
+      signer: { firstName: 'John', middleName: '', lastName: 'Doe' },
+      isSigner: true,
+      hasConfirmedTOS: true,
+      businessName: 'Acme L.P.',
+      businessCountryOfIncorporationOrOrganization: 'GR',
+      businessAddress: {
+        country: 'GR',
+        structured: { address1: '1 Odos Athinas', city: 'Athens', postalCode: '10551' },
+      },
+      businessMailingAddress: null,
+      disregardedBusinessName: '',
+      chapter3Status: 'Partnership',
+      hasCapacityToSign: true,
+      certifyStatus: true,
+      taxpayerIdentificationNumberForeign: '123456789',
+      ftinNotLegallyRequired: false,
+      taxpayerIdentificationNumberUS: '',
+      giin: '',
+      reference: '',
+      isHybridEntity: false,
+      claimsSpecialRatesAndConditions: false,
+      nffeStatus: 'ActiveNFFE',
+      certifyDerivesIncome: null,
+      typeOfLimitationOnBenefitsProvisions: null,
+      typeOfLimitationOnBenefitsProvisionsOther: null,
+      certifyBeneficialOwnerCountry: null,
+      certifyForeignCorporation: null,
+      claimsArticleAndParagraph: null,
+      claimsRate: null,
+      claimsIncomeType: null,
+      claimsExplanation: null,
+      usOwners: [],
+      ...overrides,
+    });
+
+    const getPart29Row = (form: PDFForm, row: number) => {
+      const firstField = 3 + (row - 1) * 3;
+      return [0, 1, 2].map(column =>
+        form
+          .getTextField(`topmostSubform[0].Page8[0].Table_Part29[0].BodyRow${row}[0].f8_${firstField + column}[0]`)
+          .getText(),
+      );
+    };
+
+    test('generates a PDF with the default empty list of US owners', async () => {
+      const form = await fetchPDFForm(app, 'W8_BEN_E', getW8BenEValues());
+      expect(getPart29Row(form, 1)).toEqual([undefined, undefined, undefined]);
+    });
+
+    test('fills one Part XXIX row per substantial US owner', async () => {
+      const form = await fetchPDFForm(
+        app,
+        'W8_BEN_E',
+        getW8BenEValues({
+          nffeStatus: 'PassiveNFFE',
+          entityHasNoUSOwners: false,
+          usOwners: [
+            {
+              name: 'Jane Smith',
+              address: { country: 'US', structured: { address1: '1 Main St', city: 'Boston', zone: 'MA' } },
+              tin: '123-45-6789',
+            },
+            { name: 'Bob Jones', address: { country: 'US' }, tin: '987654321' },
+          ],
+        }),
+      );
+      expect(getPart29Row(form, 1)).toEqual([
+        'Jane Smith',
+        '1 Main St, Boston, MA, United States of America',
+        '123-45-6789',
+      ]);
+      expect(getPart29Row(form, 2)).toEqual(['Bob Jones', 'United States of America', '987654321']);
+      expect(getPart29Row(form, 3)).toEqual([undefined, undefined, undefined]);
     });
   });
 
