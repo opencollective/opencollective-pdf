@@ -27,7 +27,7 @@
   "dependencies": {
     "@ag-media/react-pdf-table": "^2.0.3",
     "@apollo/client": "3.14.1",
-    "@hyperwatch/hyperwatch": "5.10.0",
+    "@hyperwatch/hyperwatch": "5.11.0",
     "@opencollective/taxes": "5.5.0",
     "@react-pdf/renderer": "4.9.2",
     "@sentry/node": "11.23.0",
