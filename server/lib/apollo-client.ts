@@ -56,9 +56,8 @@ export const adaptApolloError = (error: unknown) => {
  * @returns {string} GraphQL api url.
  */
 const getGraphqlUrl = (apiVersion: 'v1' | 'v2') => {
-  const apiKey = process.env.API_KEY;
   const baseApiUrl = process.env.API_URL || 'https://api.opencollective.com';
-  return `${baseApiUrl}/graphql/${apiVersion}${apiKey ? `?api_key=${apiKey}` : ''}`;
+  return `${baseApiUrl}/graphql/${apiVersion}`;
 };
 
 async function customFetch(url: URL | RequestInfo, options: any = {}) {
