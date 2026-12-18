@@ -11,6 +11,7 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 
 import expensesRouter from './routes/expenses.js';
+import invoicesRouter from './routes/invoices.js';
 import receiptsRouter from './routes/receipts.js';
 import taxFormsRouter from './routes/tax-forms.js';
 import { PDFServiceError } from './lib/errors.js';
@@ -103,6 +104,7 @@ app.get('/debug-sentry', (req: express.Request, res: express.Response, next: exp
 });
 
 app.use('/expenses', expensesRouter);
+app.use('/invoices', invoicesRouter);
 app.use('/receipts', receiptsRouter);
 app.use('/tax-forms', taxFormsRouter);
 

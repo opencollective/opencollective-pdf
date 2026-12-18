@@ -707,6 +707,1438 @@ export type ExpenseInvoiceQuery = {
   } | null;
 };
 
+type HostInvoiceHostFields_Bot_Fragment = {
+  id: string;
+  slug: string;
+  name: string | null;
+  legalName: string | null;
+  imageUrl: string | null;
+  website: string | null;
+  settings: any;
+  location: { address: string | null; country: string | null } | null;
+};
+
+type HostInvoiceHostFields_Collective_Fragment = {
+  id: string;
+  slug: string;
+  name: string | null;
+  legalName: string | null;
+  imageUrl: string | null;
+  website: string | null;
+  settings: any;
+  location: { address: string | null; country: string | null } | null;
+};
+
+type HostInvoiceHostFields_Event_Fragment = {
+  id: string;
+  slug: string;
+  name: string | null;
+  legalName: string | null;
+  imageUrl: string | null;
+  website: string | null;
+  settings: any;
+  location: { address: string | null; country: string | null } | null;
+};
+
+type HostInvoiceHostFields_Fund_Fragment = {
+  id: string;
+  slug: string;
+  name: string | null;
+  legalName: string | null;
+  imageUrl: string | null;
+  website: string | null;
+  settings: any;
+  location: { address: string | null; country: string | null } | null;
+};
+
+type HostInvoiceHostFields_Host_Fragment = {
+  id: string;
+  slug: string;
+  name: string | null;
+  legalName: string | null;
+  imageUrl: string | null;
+  website: string | null;
+  settings: any;
+  location: { address: string | null; country: string | null } | null;
+};
+
+type HostInvoiceHostFields_Individual_Fragment = {
+  id: string;
+  slug: string;
+  name: string | null;
+  legalName: string | null;
+  imageUrl: string | null;
+  website: string | null;
+  settings: any;
+  location: { address: string | null; country: string | null } | null;
+};
+
+type HostInvoiceHostFields_Organization_Fragment = {
+  id: string;
+  slug: string;
+  name: string | null;
+  legalName: string | null;
+  imageUrl: string | null;
+  website: string | null;
+  settings: any;
+  location: { address: string | null; country: string | null } | null;
+};
+
+type HostInvoiceHostFields_Platform_Fragment = {
+  id: string;
+  slug: string;
+  name: string | null;
+  legalName: string | null;
+  imageUrl: string | null;
+  website: string | null;
+  settings: any;
+  location: { address: string | null; country: string | null } | null;
+};
+
+type HostInvoiceHostFields_Project_Fragment = {
+  id: string;
+  slug: string;
+  name: string | null;
+  legalName: string | null;
+  imageUrl: string | null;
+  website: string | null;
+  settings: any;
+  location: { address: string | null; country: string | null } | null;
+};
+
+type HostInvoiceHostFields_Vendor_Fragment = {
+  id: string;
+  slug: string;
+  name: string | null;
+  legalName: string | null;
+  imageUrl: string | null;
+  website: string | null;
+  settings: any;
+  location: { address: string | null; country: string | null } | null;
+};
+
+export type HostInvoiceHostFieldsFragment =
+  | HostInvoiceHostFields_Bot_Fragment
+  | HostInvoiceHostFields_Collective_Fragment
+  | HostInvoiceHostFields_Event_Fragment
+  | HostInvoiceHostFields_Fund_Fragment
+  | HostInvoiceHostFields_Host_Fragment
+  | HostInvoiceHostFields_Individual_Fragment
+  | HostInvoiceHostFields_Organization_Fragment
+  | HostInvoiceHostFields_Platform_Fragment
+  | HostInvoiceHostFields_Project_Fragment
+  | HostInvoiceHostFields_Vendor_Fragment;
+
+type HostInvoiceTransactionFields_Credit_Fragment = {
+  id: string;
+  legacyId: number;
+  type: TransactionType;
+  kind: TransactionKind | null;
+  createdAt: any;
+  clearedAt: any;
+  description: string | null;
+  invoiceTemplate: string | null;
+  isRefund: boolean | null;
+  isRefunded: boolean | null;
+  host:
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | null;
+  amountInHostCurrency: { valueInCents: number | null; currency: Currency | null };
+  fromAccount:
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | null;
+  toAccount:
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | null;
+  order: {
+    id: string;
+    description: string | null;
+    tax: { type: TaxType; idNumber: string | null } | null;
+    tier: { id: string; invoiceTemplate: string | null } | null;
+  } | null;
+};
+
+type HostInvoiceTransactionFields_Debit_Fragment = {
+  id: string;
+  legacyId: number;
+  type: TransactionType;
+  kind: TransactionKind | null;
+  createdAt: any;
+  clearedAt: any;
+  description: string | null;
+  invoiceTemplate: string | null;
+  isRefund: boolean | null;
+  isRefunded: boolean | null;
+  host:
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        imageUrl: string | null;
+        website: string | null;
+        settings: any;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | null;
+  amountInHostCurrency: { valueInCents: number | null; currency: Currency | null };
+  fromAccount:
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | {
+        id: string;
+        slug: string;
+        name: string | null;
+        legalName: string | null;
+        emails: Array<any> | null;
+        location: { address: string | null; country: string | null } | null;
+      }
+    | null;
+  toAccount:
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | { id: string; name: string | null }
+    | null;
+  order: {
+    id: string;
+    description: string | null;
+    tax: { type: TaxType; idNumber: string | null } | null;
+    tier: { id: string; invoiceTemplate: string | null } | null;
+  } | null;
+};
+
+export type HostInvoiceTransactionFieldsFragment =
+  HostInvoiceTransactionFields_Credit_Fragment | HostInvoiceTransactionFields_Debit_Fragment;
+
+export type HostInvoiceByTransactionQueryVariables = Exact<{
+  transactionUuid: string;
+}>;
+
+export type HostInvoiceByTransactionQuery = {
+  transaction:
+    | {
+        id: string;
+        type: TransactionType;
+        kind: TransactionKind | null;
+        legacyId: number;
+        createdAt: any;
+        clearedAt: any;
+        description: string | null;
+        invoiceTemplate: string | null;
+        isRefund: boolean | null;
+        isRefunded: boolean | null;
+        permissions: { canDownloadInvoice: boolean };
+        host:
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | null;
+        amountInHostCurrency: { valueInCents: number | null; currency: Currency | null };
+        fromAccount:
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | null;
+        toAccount:
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | null;
+        order: {
+          id: string;
+          description: string | null;
+          tax: { type: TaxType; idNumber: string | null } | null;
+          tier: { id: string; invoiceTemplate: string | null } | null;
+        } | null;
+      }
+    | {
+        id: string;
+        type: TransactionType;
+        kind: TransactionKind | null;
+        legacyId: number;
+        createdAt: any;
+        clearedAt: any;
+        description: string | null;
+        invoiceTemplate: string | null;
+        isRefund: boolean | null;
+        isRefunded: boolean | null;
+        oppositeTransaction:
+          | {
+              id: string;
+              type: TransactionType;
+              kind: TransactionKind | null;
+              legacyId: number;
+              createdAt: any;
+              clearedAt: any;
+              description: string | null;
+              invoiceTemplate: string | null;
+              isRefund: boolean | null;
+              isRefunded: boolean | null;
+              permissions: { canDownloadInvoice: boolean };
+              host:
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | null;
+              amountInHostCurrency: { valueInCents: number | null; currency: Currency | null };
+              fromAccount:
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | null;
+              toAccount:
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | null;
+              order: {
+                id: string;
+                description: string | null;
+                tax: { type: TaxType; idNumber: string | null } | null;
+                tier: { id: string; invoiceTemplate: string | null } | null;
+              } | null;
+            }
+          | {
+              id: string;
+              type: TransactionType;
+              kind: TransactionKind | null;
+              legacyId: number;
+              createdAt: any;
+              clearedAt: any;
+              description: string | null;
+              invoiceTemplate: string | null;
+              isRefund: boolean | null;
+              isRefunded: boolean | null;
+              permissions: { canDownloadInvoice: boolean };
+              host:
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    imageUrl: string | null;
+                    website: string | null;
+                    settings: any;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | null;
+              amountInHostCurrency: { valueInCents: number | null; currency: Currency | null };
+              fromAccount:
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | {
+                    id: string;
+                    slug: string;
+                    name: string | null;
+                    legalName: string | null;
+                    emails: Array<any> | null;
+                    location: { address: string | null; country: string | null } | null;
+                  }
+                | null;
+              toAccount:
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | { id: string; name: string | null }
+                | null;
+              order: {
+                id: string;
+                description: string | null;
+                tax: { type: TaxType; idNumber: string | null } | null;
+                tier: { id: string; invoiceTemplate: string | null } | null;
+              } | null;
+            }
+          | null;
+        permissions: { canDownloadInvoice: boolean };
+        host:
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              imageUrl: string | null;
+              website: string | null;
+              settings: any;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | null;
+        amountInHostCurrency: { valueInCents: number | null; currency: Currency | null };
+        fromAccount:
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | {
+              id: string;
+              slug: string;
+              name: string | null;
+              legalName: string | null;
+              emails: Array<any> | null;
+              location: { address: string | null; country: string | null } | null;
+            }
+          | null;
+        toAccount:
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | { id: string; name: string | null }
+          | null;
+        order: {
+          id: string;
+          description: string | null;
+          tax: { type: TaxType; idNumber: string | null } | null;
+          tier: { id: string; invoiceTemplate: string | null } | null;
+        } | null;
+      }
+    | null;
+};
+
 type ReceiptTransactionHostFieldsFragment_Bot_Fragment = {
   id: string;
   slug: string;
@@ -5976,6 +7408,192 @@ export type InvoiceByDateRangeQuery = {
   };
 };
 
+export const HostInvoiceHostFieldsFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'HostInvoiceHostFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Account' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'legalName' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'imageUrl' },
+            arguments: [
+              { kind: 'Argument', name: { kind: 'Name', value: 'height' }, value: { kind: 'IntValue', value: '200' } },
+            ],
+          },
+          { kind: 'Field', name: { kind: 'Name', value: 'website' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'settings' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'location' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'address' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'country' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<HostInvoiceHostFieldsFragment, unknown>;
+export const HostInvoiceTransactionFieldsFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'HostInvoiceTransactionFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Transaction' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'legacyId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'clearedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'description' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'invoiceTemplate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRefund' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRefunded' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'host' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'FragmentSpread', name: { kind: 'Name', value: 'HostInvoiceHostFields' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'amountInHostCurrency' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'valueInCents' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'currency' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'fromAccount' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'legalName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'emails' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'location' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'address' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'country' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'toAccount' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'order' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'description' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'tax' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'idNumber' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'tier' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'invoiceTemplate' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'HostInvoiceHostFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Account' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'legalName' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'imageUrl' },
+            arguments: [
+              { kind: 'Argument', name: { kind: 'Name', value: 'height' }, value: { kind: 'IntValue', value: '200' } },
+            ],
+          },
+          { kind: 'Field', name: { kind: 'Name', value: 'website' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'settings' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'location' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'address' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'country' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<HostInvoiceTransactionFieldsFragment, unknown>;
 export const ReceiptTransactionHostFieldsFragmentFragmentDoc = {
   kind: 'Document',
   definitions: [
@@ -6580,6 +8198,228 @@ export const ExpenseInvoiceDocument = {
     },
   ],
 } as unknown as DocumentNode<ExpenseInvoiceQuery, ExpenseInvoiceQueryVariables>;
+export const HostInvoiceByTransactionDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'HostInvoiceByTransaction' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'transactionUuid' } },
+          type: { kind: 'NonNullType', type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'transaction' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'id' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'transactionUuid' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'permissions' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'canDownloadInvoice' } }],
+                  },
+                },
+                { kind: 'FragmentSpread', name: { kind: 'Name', value: 'HostInvoiceTransactionFields' } },
+                {
+                  kind: 'InlineFragment',
+                  typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Debit' } },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'oppositeTransaction' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'permissions' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [{ kind: 'Field', name: { kind: 'Name', value: 'canDownloadInvoice' } }],
+                              },
+                            },
+                            { kind: 'FragmentSpread', name: { kind: 'Name', value: 'HostInvoiceTransactionFields' } },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'HostInvoiceHostFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Account' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'legalName' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'imageUrl' },
+            arguments: [
+              { kind: 'Argument', name: { kind: 'Name', value: 'height' }, value: { kind: 'IntValue', value: '200' } },
+            ],
+          },
+          { kind: 'Field', name: { kind: 'Name', value: 'website' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'settings' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'location' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'address' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'country' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'HostInvoiceTransactionFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Transaction' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'legacyId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'kind' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'clearedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'description' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'invoiceTemplate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRefund' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRefunded' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'host' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'FragmentSpread', name: { kind: 'Name', value: 'HostInvoiceHostFields' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'amountInHostCurrency' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'valueInCents' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'currency' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'fromAccount' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'legalName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'emails' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'location' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'address' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'country' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'toAccount' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'order' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'description' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'tax' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'idNumber' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'tier' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'invoiceTemplate' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<HostInvoiceByTransactionQuery, HostInvoiceByTransactionQueryVariables>;
 export const TransactionInvoiceDocument = {
   kind: 'Document',
   definitions: [
