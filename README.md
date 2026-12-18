@@ -92,3 +92,16 @@ before sending (see `server/lib/sentry.ts`).
 It behaves like an unknown route (404) unless `DEBUG_SENTRY_KEY` is configured and the
 `key` query parameter matches it. Set `DEBUG_SENTRY_KEY` only where you need to verify
 (e.g. staging), never as a long-lived production secret.
+
+## Host invoices
+
+`GET /invoices/:hostSlug/transaction/:transactionUuid/:filename.pdf` generates the invoice of a contribution (the `DEBIT` or `CREDIT` transaction can be used). Refunded contributions and other kinds of transactions can't be invoiced.
+
+`transactionUuid` is the transaction `id` exposed by the GraphQL API (a UUID), not its numeric legacy id. It requires authentication, like receipts. Invoices are numbered `{prefix}{transaction legacy id}`.
+
+**Templates**: invoices follow the template of the host (`server/lib/host-invoice-templates.ts`):
+
+- Hosts with a custom template (listed in `CUSTOM_HOST_INVOICE_TEMPLATES`, e.g. `opensource`) use it as is. Add the host logo in `public/static/images/hosts/`.
+- Other hosts get a generic template generated from their organization information: legal name or name, address, website and logo. The `info` and `embeddedImage` of their invoice template settings (see receipts) are used as note and logo.
+
+Arabic text is supported (Cairo is used as fallback font).
