@@ -7,10 +7,12 @@ import { adaptApolloError } from '../lib/apollo-client.js';
 import { BadRequestError, InternalServerError, NotFoundError } from '../lib/errors.js';
 import { ForbiddenError } from '../lib/errors.js';
 import Receipt from '../components/receipts/Receipt.js';
-import { AccountWithHost } from '../graphql/types/v2/graphql.js';
+import { AccountWithHost } from '../graphql/types/v2/schema-types.js';
 import dayjs from '../lib/dayjs.js';
 import { InvoiceByDateRangeQuery, TransactionInvoiceQuery } from '../graphql/types/v2/graphql.js';
 import { parseToBoolean } from '../lib/env.js';
+import { loadEmbeddedImage } from '../lib/images.js';
+import { getInvoiceTemplate } from '../lib/invoice-templates.js';
 
 const router = express.Router();
 
@@ -41,6 +43,7 @@ const receiptTransactionFragment = gql`
     type
     kind
     createdAt
+    clearedAt
     description
     hostCurrencyFxRate
     invoiceTemplate
@@ -194,12 +197,15 @@ async function fetchTransactionInvoice(transactionId: string, authorizationHeade
       fetchPolicy: 'no-cache',
     });
   } catch (e) {
-    console.error('Query Error', JSON.stringify(e, null, 2));
     throw adaptApolloError(e);
   }
 
   if (response.error) {
     throw adaptApolloError(response.error);
+  }
+
+  if (!response.data) {
+    throw new Error('Missing response data'); // This used to fail on a TypeError
   }
 
   const transaction = response.data.transaction;
@@ -213,7 +219,7 @@ async function fetchTransactionInvoice(transactionId: string, authorizationHeade
     console.log('Query Response', JSON.stringify(response.data));
   }
 
-  return response.data.transaction as QueryResult<TransactionInvoiceQuery>['data']['transaction'];
+  return transaction;
 }
 
 function getReceiptFromTransactionData(
@@ -230,7 +236,7 @@ function getReceiptFromTransactionData(
   }
 
   const invoiceName = transaction.invoiceTemplate || transaction.order?.tier?.invoiceTemplate || '';
-  const template = host.settings?.invoice?.templates?.[invoiceName] || host?.settings?.invoice?.templates?.default;
+  const template = getInvoiceTemplate(host.settings, invoiceName, host.slug);
   const fromAccount = transaction.isRefund ? transaction.toAccount : transaction.fromAccount;
   return {
     isRefundOnly: transaction.isRefund,
@@ -244,6 +250,26 @@ function getReceiptFromTransactionData(
   };
 }
 
+// Fully transparent 1x1 PNG, used in place of embedded images that could not be loaded so that the
+// document layout stays the same as when the image is missing.
+const TRANSPARENT_PIXEL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=';
+
+/**
+ * Replaces the invoice template's embedded image (user-provided) with a validated PNG/JPEG data URL.
+ * The host logo doesn't need this: it always goes through the images proxy, which converts it to PNG/JPEG.
+ */
+async function loadReceiptEmbeddedImage(
+  receipt: React.ComponentProps<typeof Receipt>['receipt'],
+): Promise<React.ComponentProps<typeof Receipt>['receipt']> {
+  if (!receipt.template?.embeddedImage) {
+    return receipt;
+  }
+
+  const embeddedImage = await loadEmbeddedImage(receipt.template.embeddedImage);
+  return { ...receipt, template: { ...receipt.template, embeddedImage: embeddedImage || TRANSPARENT_PIXEL } };
+}
+
 router.options('/transaction/:id/:filename.pdf', (req, res) => {
   res.sendStatus(204);
 });
@@ -252,7 +278,8 @@ router.get('/transaction/:id/:filename.pdf', async (req, res) => {
   const { id } = req.params;
   const authorizationHeaders = authenticateRequest(req);
   const transaction = await fetchTransactionInvoice(id, authorizationHeaders);
-  await sendPDFResponse(res, Receipt, { receipt: getReceiptFromTransactionData(transaction) });
+  const receipt = await loadReceiptEmbeddedImage(getReceiptFromTransactionData(transaction));
+  await sendPDFResponse(res, Receipt, { receipt });
 });
 
 // ---- By period ----
@@ -339,6 +366,8 @@ async function fetchInvoiceByDateRange(
 
   if (response.error) {
     throw adaptApolloError(response.error);
+  } else if (!response.data) {
+    throw new Error('Missing response data'); // This used to fail on a TypeError
   } else if (!response.data.host) {
     throw new NotFoundError(`Host ${hostSlug} doesn't exist`);
   } else if (!response.data.fromAccount) {
@@ -347,7 +376,8 @@ async function fetchInvoiceByDateRange(
     throw new ForbiddenError(`You don't have permission to download this account's payment receipts`);
   }
 
-  return response.data as QueryResult<InvoiceByDateRangeQuery>['data'];
+  // Narrow `host` and `fromAccount`, which we checked above
+  return { ...response.data, host: response.data.host, fromAccount: response.data.fromAccount };
 }
 
 const validateReceiptPeriodParams = (
@@ -384,34 +414,37 @@ router.get('/period/:contributorSlug/:hostSlug/:dateFrom/:dateTo/:filename.pdf',
     authorizationHeaders,
   );
 
-  if (response.transactions.totalCount > response.transactions.nodes.length) {
+  const transactionNodes = response.transactions.nodes;
+  if (!transactionNodes) {
+    throw new Error('Missing transactions nodes'); // This used to fail on a TypeError
+  } else if ((response.transactions.totalCount ?? 0) > transactionNodes.length) {
     throw new InternalServerError('Too many transactions. Please contact support');
   }
 
-  const invoiceTemplateObj =
-    await response.host?.settings?.invoice?.templates?.[
-      response.transactions.nodes[0]?.invoiceTemplate || response.transactions.nodes[0]?.order?.tier?.invoiceTemplate
-    ];
-
-  const template = invoiceTemplateObj || response.host.settings?.invoice?.templates?.default;
-  await sendPDFResponse(res, Receipt, {
-    receipt: {
-      totalAmount: response.transactions.nodes.reduce(
-        (total, t) => total + (t.amountInHostCurrency.valueInCents || 0),
-        0,
-      ),
-      currency: response.host.currency,
-      transactions: response.transactions.nodes as unknown as React.ComponentProps<
-        typeof Receipt
-      >['receipt']['transactions'],
-      host: response.host,
-      fromAccount: response.fromAccount,
-      fromAccountHost: (response.fromAccount as unknown as AccountWithHost).host,
-      dateFrom,
-      dateTo,
-      template,
-    },
+  const firstTransaction = transactionNodes[0];
+  const template = getInvoiceTemplate(
+    response.host.settings,
+    firstTransaction?.invoiceTemplate || firstTransaction?.order?.tier?.invoiceTemplate,
+    response.host.slug,
+  );
+  const receipt = await loadReceiptEmbeddedImage({
+    totalAmount: transactionNodes.reduce((total, t) => {
+      if (!t) {
+        throw new Error('Unexpected null transaction'); // This used to fail on a TypeError
+      }
+      return total + (t.amountInHostCurrency.valueInCents || 0);
+    }, 0),
+    currency: response.host.currency,
+    transactions: transactionNodes as unknown as React.ComponentProps<typeof Receipt>['receipt']['transactions'],
+    host: response.host,
+    fromAccount: response.fromAccount,
+    fromAccountHost: (response.fromAccount as unknown as AccountWithHost).host,
+    dateFrom,
+    dateTo,
+    template,
   });
+
+  await sendPDFResponse(res, Receipt, { receipt });
 });
 
 export default router;

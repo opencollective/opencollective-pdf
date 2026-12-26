@@ -1,4 +1,4 @@
-import { addSignature, fillPDFFormFromValues, PDFFieldDefinition } from '../pdf-lib-utils.js';
+import { addSignature, fillPDFFormFromValues, PDFFieldsDefinition } from '../pdf-lib-utils.js';
 import { PDFDocument, PDFFont } from 'pdf-lib';
 import { getFullName } from './utils.js';
 import { isNil } from 'lodash-es';
@@ -6,7 +6,14 @@ import { NFFEStatus, W8BenETaxFormValues } from './frontend-types.js';
 import { getCountryName } from '../i18n.js';
 import dayjs from '../dayjs.js';
 
-export const W8BenEFieldsDefinition: Partial<Record<keyof W8BenETaxFormValues, PDFFieldDefinition>> = {
+type USOwnerAddress = NonNullable<W8BenETaxFormValues['usOwners']>[number]['address'];
+
+const formatUSOwnerAddress = (address: USOwnerAddress): string => {
+  const { address1, address2, city, zone, postalCode } = address?.structured || {};
+  return [address1, address2, city, zone, postalCode, getCountryName(address?.country)].filter(Boolean).join(', ');
+};
+
+export const W8BenEFieldsDefinition: PDFFieldsDefinition<W8BenETaxFormValues> = {
   businessName: 'topmostSubform[0].Page1[0].f1_1[0]',
   disregardedBusinessName: 'topmostSubform[0].Page1[0].f1_3[0]',
   businessCountryOfIncorporationOrOrganization: {
@@ -68,7 +75,11 @@ export const W8BenEFieldsDefinition: Partial<Record<keyof W8BenETaxFormValues, P
   typeOfLimitationOnBenefitsProvisionsOther: 'topmostSubform[0].Page2[0].f2_10[0]',
   certifyBeneficialOwnerCountry: 'topmostSubform[0].Page2[0].c2_3[0]',
   taxpayerIdentificationNumberUS: 'topmostSubform[0].Page2[0].f2_1[0]',
-  taxpayerIdentificationNumberForeign: 'topmostSubform[0].Page2[0].Line9b_ReadOrder[0].f2_3[0]',
+  taxpayerIdentificationNumberForeign: {
+    formPath: 'topmostSubform[0].Page2[0].Line9b_ReadOrder[0].f2_3[0]',
+    if: (value, values) => !values.ftinNotLegallyRequired,
+  },
+  ftinNotLegallyRequired: 'topmostSubform[0].Page2[0].c2_1[0]', // 9c: Check if FTIN not legally required
   claimsArticleAndParagraph: {
     formPath: 'topmostSubform[0].Page2[0].f2_11[0]',
     if: (value, values) => values.claimsSpecialRatesAndConditions,
@@ -135,7 +146,21 @@ export const W8BenEFieldsDefinition: Partial<Record<keyof W8BenETaxFormValues, P
   },
   reference: 'topmostSubform[0].Page2[0].f2_4[0]',
   giin: 'topmostSubform[0].Page2[0].Line9a_ReadOrder[0].f2_2[0]',
-  usOwners: 'topmostSubform[0].Page8[0].Table_Part29[0].BodyRow1[0].f8_3[0]',
+  // Part XXIX: one row (name, address, TIN) per substantial U.S. owner. The PDF table has 9 rows.
+  usOwners: {
+    type: 'multi',
+    if: (value, values) => values.nffeStatus === NFFEStatus.PassiveNFFE && Array.isArray(value),
+    fields: Array.from({ length: 9 }, (_, rowIdx) => {
+      const getOwner = (value: unknown) => (value as W8BenETaxFormValues['usOwners'])?.[rowIdx];
+      const getFieldPath = (column: number) =>
+        `topmostSubform[0].Page8[0].Table_Part29[0].BodyRow${rowIdx + 1}[0].f8_${3 + rowIdx * 3 + column}[0]`;
+      return [
+        { formPath: getFieldPath(0), transform: (value: unknown) => getOwner(value)?.name },
+        { formPath: getFieldPath(1), transform: (value: unknown) => formatUSOwnerAddress(getOwner(value)?.address) },
+        { formPath: getFieldPath(2), transform: (value: unknown) => getOwner(value)?.tin },
+      ];
+    }).flat(),
+  },
   certifyStatus: {
     type: 'multi',
     if: (hasCertified: boolean) => hasCertified,
@@ -166,7 +191,11 @@ export const W8BenEFieldsDefinition: Partial<Record<keyof W8BenETaxFormValues, P
   },
 } as const;
 
-export const fillW8BenETaxForm = async (pdfDoc: PDFDocument, values: W8BenETaxFormValues, font: PDFFont) => {
+export const fillW8BenETaxForm = async (
+  pdfDoc: PDFDocument,
+  values: W8BenETaxFormValues,
+  font: PDFFont | undefined,
+) => {
   const form = pdfDoc.getForm();
   const signerFullName = getFullName(values.signer);
 

@@ -2,8 +2,8 @@ import express from 'express';
 import fontkit from 'pdf-fontkit';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { readFileSyncFromPublicStaticFolder } from '../lib/file-utils.js';
-import { addNonFinalWaterMark, flattenForm } from '../lib/pdf-lib-utils.js';
-import { allCharsValid } from '../lib/string-utils.js';
+import { addNonFinalWaterMark, flattenForm, InvalidFieldValueError } from '../lib/pdf-lib-utils.js';
+import { allStringsCharsValid } from '../lib/string-utils.js';
 import { isValidTaxFormType, TAX_FORMS } from '../lib/tax-forms/index.js';
 import { getFullName } from '../lib/tax-forms/utils.js';
 
@@ -11,7 +11,13 @@ const router = express.Router();
 
 const getValuesFromRequest = (req: express.Request<{ formType: string }>, res: express.Response) => {
   const { formType: rawFormType, values: base64Values, isFinal } = req.query;
-  const formType = ((rawFormType as string | undefined) || req.params.formType)?.toUpperCase();
+  if (rawFormType !== undefined && typeof rawFormType !== 'string') {
+    res.status(400).send('Invalid form type');
+    return;
+  }
+
+  const queryFormType = typeof rawFormType === 'string' ? rawFormType : undefined;
+  const formType = (queryFormType || req.params.formType)?.toUpperCase();
   if (!formType) {
     res.status(400).send('Missing form type');
     return;
@@ -57,7 +63,7 @@ router.get('/:formType.pdf', async (req, res) => {
     return;
   }
 
-  const { formType, rawValues, values, isFinal } = parsedRequest;
+  const { formType, values, isFinal } = parsedRequest;
 
   // Load file
   const formDefinition = TAX_FORMS[formType];
@@ -65,7 +71,9 @@ router.get('/:formType.pdf', async (req, res) => {
 
   // Set metadata
   const signerFullName = getFullName(values.signer);
-  const entityName = values.organizationName || values.businessName || signerFullName;
+  const entityName = [values.organizationName, values.businessName, signerFullName].find(
+    name => typeof name === 'string' && name,
+  );
   pdfDoc.setTitle(`${formType} Form - ${entityName}`);
   pdfDoc.setSubject(`${formType} Form`);
   pdfDoc.setAuthor(signerFullName || '');
@@ -79,7 +87,9 @@ router.get('/:formType.pdf', async (req, res) => {
   let customFont = undefined;
   try {
     const defaultCharacterSet = new Set(defaultFont.getCharacterSet());
-    if (!allCharsValid(rawValues, defaultCharacterSet)) {
+    // Check the decoded strings rather than a JSON string: non-ASCII characters may be sent as JSON unicode
+    // escapes (e.g. `\u4e2d`), and JSON escapes control characters and lone surrogates the same way.
+    if (!allStringsCharsValid(values, defaultCharacterSet)) {
       pdfDoc.registerFontkit(fontkit);
       customFont = await pdfDoc.embedFont(MAIN_FONT_BYTES, { subset: true });
     }
@@ -90,7 +100,16 @@ router.get('/:formType.pdf', async (req, res) => {
   }
 
   // Fill form
-  await formDefinition.fillPDF(pdfDoc, values, customFont);
+  try {
+    await formDefinition.fillPDF(pdfDoc, values, customFont);
+  } catch (e) {
+    if (e instanceof InvalidFieldValueError) {
+      console.warn(`Invalid values for ${formType} tax form: ${e.message}`);
+      res.status(400).send('Invalid values');
+      return;
+    }
+    throw e;
+  }
 
   // If final, flatten the form and attach raw data
   if (isFinal && ['true', '1'].includes(isFinal.toLowerCase())) {

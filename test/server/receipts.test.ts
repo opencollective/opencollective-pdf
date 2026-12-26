@@ -3,14 +3,19 @@ import express from 'express';
 import request from 'supertest';
 import nock from 'nock';
 import appRouter from '../../server/index.js';
-import { snapshotPDF } from '../utils.js';
+import http from 'node:http';
+import { AddressInfo } from 'node:net';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { createPng, getPdfImageWidths, snapshotPDF } from '../utils.js';
 import { cloneDeep } from 'lodash-es';
-import { sendPDFResponse } from '../../server/lib/pdf.js';
+import Receipt from '../../server/components/receipts/Receipt.js';
 
-vi.mock('../../server/lib/pdf.js', async importOriginal => {
-  const original = await importOriginal<typeof import('../../server/lib/pdf.js')>();
-  return { ...original, sendPDFResponse: vi.fn(original.sendPDFResponse) };
-});
+/** Spy on the receipt rendering to get the template that was passed to the PDF */
+const spyOnRenderedTemplates = () => {
+  const spy = vi.spyOn(Receipt.prototype, 'render');
+  return () => spy.mock.contexts.map(receipt => (receipt as Receipt).props.receipt.template);
+};
 
 // Test transaction data for a single transaction receipt
 const mockTransactionData = {
@@ -20,6 +25,7 @@ const mockTransactionData = {
       type: 'CREDIT',
       kind: 'CONTRIBUTION',
       createdAt: '2025-01-01',
+      clearedAt: null as string | null,
       description: 'Test Contribution',
       hostCurrencyFxRate: 1,
       invoiceTemplate: 'default',
@@ -182,6 +188,7 @@ describe('Receipts Routes', () => {
   afterEach(() => {
     nock.cleanAll();
     nock.enableNetConnect();
+    vi.restoreAllMocks();
   });
 
   describe('Transaction Receipts', () => {
@@ -210,6 +217,22 @@ describe('Receipts Routes', () => {
         expect(pdfBuffer).toBeInstanceOf(Buffer);
         expect(pdfBuffer.length).toBeGreaterThan(0);
         await snapshotPDF(pdfBuffer, 'transaction_receipt.pdf');
+      });
+
+      test('should render the effective date when it differs from the ledger date', async () => {
+        const transactionData = cloneDeep(mockTransactionData);
+        transactionData.data.transaction.createdAt = '2025-01-05T10:00:00Z';
+        transactionData.data.transaction.clearedAt = '2024-12-28T10:00:00Z';
+        nock(API_URL)
+          .post(/\/graphql\/v2/)
+          .reply(200, JSON.stringify(transactionData));
+
+        const response = await request(app)
+          .get('/receipts/transaction/txn1/receipt.pdf')
+          .set('Authorization', 'Bearer test-token');
+
+        expect(response.status).toBe(200);
+        await snapshotPDF(response.body, 'transaction_receipt_effective_date.pdf');
       });
 
       test('should render CJK contributor details', async () => {
@@ -261,7 +284,7 @@ describe('Receipts Routes', () => {
 
       test('should generate a PDF for a valid ticket transaction', async () => {
         const ticketData = cloneDeep(mockTransactionData);
-        ticketData.data.transaction.order['tier'] = { type: 'TICKET' };
+        Object.assign(ticketData.data.transaction.order, { tier: { type: 'TICKET' } });
 
         // Mock GraphQL API call
         nock(API_URL)
@@ -279,6 +302,144 @@ describe('Receipts Routes', () => {
         expect(pdfBuffer).toBeInstanceOf(Buffer);
         expect(pdfBuffer.length).toBeGreaterThan(0);
         await snapshotPDF(pdfBuffer, 'transaction_receipt_ticket.pdf');
+      });
+
+      describe('embedded image', () => {
+        const embeddedPng = createPng(3, 2);
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 Infinity"><rect width="10" height="10"/></svg>';
+        const complexSvgs = [
+          `<svg xmlns="http://www.w3.org/2000/svg">${'<g>'.repeat(3000)}<rect/>${'</g>'.repeat(3000)}</svg>`,
+          `<svg xmlns="http://www.w3.org/2000/svg">${'<g></x>'.repeat(3000)}<rect/></svg>`,
+          `<svg xmlns="http://www.w3.org/2000/svg"><g x="${'><g>'.repeat(3000)}<rect/>"/></svg>`,
+        ];
+
+        const requestReceipt = async (embeddedImage: unknown) => {
+          const transactionData = cloneDeep(mockTransactionData);
+          (transactionData.data.transaction.host.settings.invoice.templates.default as Record<string, unknown>)[
+            'embeddedImage'
+          ] = embeddedImage;
+          nock(API_URL)
+            .post(/\/graphql\/v2/)
+            .reply(200, JSON.stringify(transactionData));
+          const response = await request(app)
+            .get('/receipts/transaction/txn1/receipt.pdf')
+            .set('Authorization', 'Bearer test-token');
+          expect(response.status).toBe(200);
+          expect(response.headers['content-type']).toBe('application/pdf');
+          return getPdfImageWidths(response.body);
+        };
+
+        // Images that can't be used are replaced with a transparent 1x1 placeholder
+        const expectPlaceholderOnly = (imageWidths: number[]) => {
+          expect(imageWidths.length).toBeGreaterThan(0);
+          expect(imageWidths.every(width => width === 1)).toBe(true);
+        };
+
+        test('should embed a remote PNG image', async () => {
+          nock('https://example.com').get('/signature.png').reply(200, embeddedPng, { 'Content-Type': 'image/png' });
+          expect(await requestReceipt('https://example.com/signature.png')).toContain(3);
+        });
+
+        test('should embed a remote PNG image served with a generic content type', async () => {
+          nock('https://example.com')
+            .get('/signature')
+            .reply(200, embeddedPng, { 'Content-Type': 'application/octet-stream' });
+          expect(await requestReceipt('https://example.com/signature')).toContain(3);
+        });
+
+        test('should embed an inline PNG image', async () => {
+          expect(await requestReceipt(`data:image/png;base64,${embeddedPng.toString('base64')}`)).toContain(3);
+        });
+
+        test('should skip SVG images, including when served as PNG', async () => {
+          nock('https://example.com')
+            .get('/signature.svg')
+            .reply(200, svg, { 'Content-Type': 'image/svg+xml' })
+            .get('/signature.png')
+            .reply(200, svg, { 'Content-Type': 'image/png' });
+          expectPlaceholderOnly(await requestReceipt('https://example.com/signature.svg'));
+          expectPlaceholderOnly(await requestReceipt('https://example.com/signature.png'));
+          expectPlaceholderOnly(
+            await requestReceipt(`data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`),
+          );
+        });
+
+        test('should skip complex SVG images', async () => {
+          for (const [index, complexSvg] of complexSvgs.entries()) {
+            nock('https://example.com')
+              .get(`/complex-${index}.svg`)
+              .reply(200, complexSvg, { 'Content-Type': 'image/svg+xml' });
+            expectPlaceholderOnly(await requestReceipt(`https://example.com/complex-${index}.svg`));
+          }
+        });
+
+        test('should only download images from public addresses', async () => {
+          const server = http.createServer((req, res) =>
+            res.writeHead(200, { 'Content-Type': 'image/png' }).end(embeddedPng),
+          );
+          await new Promise<void>(resolve => server.listen(0, resolve));
+          try {
+            nock.enableNetConnect('127.0.0.1');
+            const { port } = server.address() as AddressInfo;
+            expectPlaceholderOnly(await requestReceipt(`http://127.0.0.1:${port}/signature.png`));
+          } finally {
+            await new Promise(resolve => server.close(resolve));
+          }
+        });
+
+        test('should only allow remote or inline images', async () => {
+          const localFile = path.resolve('public/static/images/giftcard.png');
+          for (const value of ['./public/static/images/giftcard.png', localFile, pathToFileURL(localFile).href]) {
+            expectPlaceholderOnly(await requestReceipt(value));
+          }
+        });
+      });
+
+      test('should ignore invalid (non-string) template fields', async () => {
+        const getRenderedTemplates = spyOnRenderedTemplates();
+        const invalidTemplateData = cloneDeep(mockTransactionData);
+        invalidTemplateData.data.transaction.host.settings.invoice.templates.default = {
+          title: { a: 'x' },
+          info: 'Valid info',
+          embeddedImage: ['not', 'a', 'string'],
+        } as unknown as (typeof invalidTemplateData.data.transaction.host.settings.invoice.templates)['default'];
+
+        nock(API_URL)
+          .post(/\/graphql\/v2/)
+          .reply(200, JSON.stringify(invalidTemplateData));
+
+        const response = await request(app)
+          .get('/receipts/transaction/txn1/receipt.pdf')
+          .set('Authorization', 'Bearer test-token');
+
+        expect(response.status).toBe(200);
+        expect(response.headers['content-type']).toBe('application/pdf');
+        expect(response.body).toBeInstanceOf(Buffer);
+        expect(response.body.length).toBeGreaterThan(0);
+        expect(getRenderedTemplates().at(-1)).toEqual({ info: 'Valid info' });
+      });
+
+      test('should fall back to the default template when the named template is invalid', async () => {
+        const getRenderedTemplates = spyOnRenderedTemplates();
+        const transactionData = cloneDeep(mockTransactionData);
+        transactionData.data.transaction.invoiceTemplate = 'alternative';
+        transactionData.data.transaction.host.settings.invoice.templates = {
+          default: { title: 'Default title', info: 'Default info' },
+          alternative: { title: { a: 'x' } },
+        } as unknown as typeof transactionData.data.transaction.host.settings.invoice.templates;
+
+        nock(API_URL)
+          .post(/\/graphql\/v2/)
+          .reply(200, JSON.stringify(transactionData));
+
+        const response = await request(app)
+          .get('/receipts/transaction/txn1/receipt.pdf')
+          .set('Authorization', 'Bearer test-token');
+
+        expect(response.status).toBe(200);
+        expect(response.headers['content-type']).toBe('application/pdf');
+        expect(getRenderedTemplates().at(-1)).toEqual({ title: 'Default title', info: 'Default info' });
       });
 
       test('should return 404 for non-existent transaction', async () => {
@@ -382,29 +543,98 @@ describe('Receipts Routes', () => {
         await snapshotPDF(pdfBuffer, 'period_receipt.pdf');
       });
 
-      test('should use the invoice template of the transactions', async () => {
-        const customTemplateData = cloneDeep(mockPeriodData);
-        customTemplateData.data.host.settings.invoice.templates['special'] = {
-          title: 'Special Receipt',
-          notes: 'Thank you for your special contributions',
-        };
-        customTemplateData.data.transactions = {
-          totalCount: 1,
-          nodes: [{ ...mockTransactionData.data.transaction, invoiceTemplate: 'special' }],
-        };
+      test('should only embed PNG or JPEG images from the invoice template', async () => {
+        const periodData = cloneDeep(mockPeriodData);
+        (periodData.data.host.settings.invoice.templates.default as Record<string, unknown>)['embeddedImage'] =
+          'https://example.com/signature.png';
+        nock(API_URL)
+          .post(/\/graphql\/v2/)
+          .reply(200, JSON.stringify(periodData))
+          .post(/\/graphql\/v2/)
+          .reply(200, JSON.stringify(periodData));
+        nock('https://example.com')
+          .get('/signature.png')
+          .reply(200, createPng(3, 2), { 'Content-Type': 'application/octet-stream' })
+          .get('/signature.png')
+          .reply(200, '<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>', { 'Content-Type': 'image/png' });
+
+        const url = '/receipts/period/test-user/test-host/2025-01-01/2025-12-31/receipt.pdf';
+        const withPng = await request(app).get(url).set('Authorization', 'Bearer test-token');
+        expect(withPng.status).toBe(200);
+        expect(getPdfImageWidths(withPng.body)).toContain(3);
+
+        const withSvg = await request(app).get(url).set('Authorization', 'Bearer test-token');
+        expect(withSvg.status).toBe(200);
+        expect(getPdfImageWidths(withSvg.body)).not.toContain(3);
+      });
+
+      test('should ignore invalid (non-string) template fields', async () => {
+        const getRenderedTemplates = spyOnRenderedTemplates();
+        const periodData = cloneDeep(mockPeriodData);
+        periodData.data.host.settings.invoice.templates.default = {
+          title: { a: 'x' },
+          info: 'Valid info',
+        } as unknown as (typeof periodData.data.host.settings.invoice.templates)['default'];
 
         nock(API_URL)
           .post(/\/graphql\/v2/)
-          .reply(200, JSON.stringify(customTemplateData));
+          .reply(200, JSON.stringify(periodData));
 
         const response = await request(app)
           .get('/receipts/period/test-user/test-host/2025-01-01/2025-12-31/receipt.pdf')
           .set('Authorization', 'Bearer test-token');
 
         expect(response.status).toBe(200);
-        expect(vi.mocked(sendPDFResponse).mock.lastCall[2]).toMatchObject({
-          receipt: { template: { title: 'Special Receipt' } },
+        expect(response.headers['content-type']).toBe('application/pdf');
+        expect(response.body.length).toBeGreaterThan(0);
+        expect(getRenderedTemplates().at(-1)).toEqual({ info: 'Valid info' });
+      });
+
+      test('should use the invoice template of the transactions', async () => {
+        const getRenderedTemplates = spyOnRenderedTemplates();
+        const periodData = cloneDeep(mockPeriodData);
+        (periodData.data.host.settings.invoice.templates as Record<string, unknown>)['special'] = {
+          title: 'Special Receipt',
+          info: 'Thank you for your special contributions',
+        };
+        periodData.data.transactions.totalCount = 1;
+        periodData.data.transactions.nodes = [
+          { ...mockTransactionData.data.transaction, invoiceTemplate: 'special' } as (typeof periodData.data.transactions.nodes)[number],
+        ];
+
+        nock(API_URL)
+          .post(/\/graphql\/v2/)
+          .reply(200, JSON.stringify(periodData));
+
+        const response = await request(app)
+          .get('/receipts/period/test-user/test-host/2025-01-01/2025-12-31/receipt.pdf')
+          .set('Authorization', 'Bearer test-token');
+
+        expect(response.status).toBe(200);
+        expect(getRenderedTemplates().at(-1)).toEqual({
+          title: 'Special Receipt',
+          info: 'Thank you for your special contributions',
         });
+      });
+
+      test('should render effective dates in period receipts', async () => {
+        const periodData = cloneDeep(mockPeriodData);
+        periodData.data.transactions.totalCount = 3;
+        periodData.data.transactions.nodes = [
+          { ...mockTransactionData.data.transaction, id: 'txn1', createdAt: '2025-01-05', clearedAt: '2025-01-05' },
+          { ...mockTransactionData.data.transaction, id: 'txn2', createdAt: '2025-02-10', clearedAt: '2025-01-30' },
+          { ...mockTransactionData.data.transaction, id: 'txn3', createdAt: '2025-03-15', clearedAt: null },
+        ];
+        nock(API_URL)
+          .post(/\/graphql\/v2/)
+          .reply(200, JSON.stringify(periodData));
+
+        const response = await request(app)
+          .get('/receipts/period/test-user/test-host/2025-01-01/2025-12-31/receipt.pdf')
+          .set('Authorization', 'Bearer test-token');
+
+        expect(response.status).toBe(200);
+        await snapshotPDF(response.body, 'period_receipt_effective_date.pdf');
       });
 
       test('should return 404 for non-existent host', async () => {

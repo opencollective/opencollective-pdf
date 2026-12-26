@@ -11,6 +11,7 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 
 import expensesRouter from './routes/expenses.js';
+import invoicesRouter from './routes/invoices.js';
 import receiptsRouter from './routes/receipts.js';
 import taxFormsRouter from './routes/tax-forms.js';
 import { PDFServiceError } from './lib/errors.js';
@@ -103,6 +104,7 @@ app.get('/debug-sentry', (req: express.Request, res: express.Response, next: exp
 });
 
 app.use('/expenses', expensesRouter);
+app.use('/invoices', invoicesRouter);
 app.use('/receipts', receiptsRouter);
 app.use('/tax-forms', taxFormsRouter);
 
@@ -119,7 +121,7 @@ app.use((req: express.Request, res: express.Response) => {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 app.use((err: Error, req: express.Request, res: express.Response, _next: express.NextFunction) => {
   // Node loses the error type when passing it around, we use the `isPDFServiceError` property to circumvent this
-  if (err && (err instanceof PDFServiceError || err['isPDFServiceError'])) {
+  if (err && (err instanceof PDFServiceError || (err as Partial<PDFServiceError>).isPDFServiceError)) {
     if (process.env.VERBOSE) {
       console.error('PDFServiceError', err);
       console.error(JSON.stringify(err));

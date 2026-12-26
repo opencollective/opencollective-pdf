@@ -102,6 +102,7 @@ export type W8BenTaxFormValues = ({
   taxpayerIdentificationNumberTypeUS?: 'SSN' | 'ITIN';
   taxpayerIdentificationNumberUS?: string;
   taxpayerIdentificationNumberForeign?: string;
+  ftinNotLegallyRequired?: boolean;
   dateOfBirth?: string;
   countryOfCitizenship?: string;
   residenceAddress?: {
@@ -153,6 +154,7 @@ export type W8BenETaxFormValues = ((({
   hasConfirmedTOS?: boolean;
   taxpayerIdentificationNumberUS?: string;
   taxpayerIdentificationNumberForeign?: string;
+  ftinNotLegallyRequired?: boolean;
   claimsSpecialRatesAndConditions?: boolean;
   claimsArticleAndParagraph?: string;
   claimsRate?: number;
