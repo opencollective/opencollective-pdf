@@ -421,10 +421,7 @@ router.get('/period/:contributorSlug/:hostSlug/:dateFrom/:dateTo/:filename.pdf',
     throw new InternalServerError('Too many transactions. Please contact support');
   }
 
-  // FIXME: `response.transactions` is a collection, not an array, so `firstTransaction` is always undefined and no
-  // specific template is ever picked here. It should be `response.transactions.nodes[0]`. Kept as is to preserve the
-  // current behavior.
-  const firstTransaction = (response.transactions as { [index: number]: (typeof transactionNodes)[number] })[0];
+  const firstTransaction = transactionNodes[0];
   const template = getInvoiceTemplate(
     response.host.settings,
     firstTransaction?.invoiceTemplate || firstTransaction?.order?.tier?.invoiceTemplate,
