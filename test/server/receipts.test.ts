@@ -590,6 +590,33 @@ describe('Receipts Routes', () => {
         expect(getRenderedTemplates().at(-1)).toEqual({ info: 'Valid info' });
       });
 
+      test('should use the invoice template of the transactions', async () => {
+        const getRenderedTemplates = spyOnRenderedTemplates();
+        const periodData = cloneDeep(mockPeriodData);
+        (periodData.data.host.settings.invoice.templates as Record<string, unknown>)['special'] = {
+          title: 'Special Receipt',
+          info: 'Thank you for your special contributions',
+        };
+        periodData.data.transactions.totalCount = 1;
+        periodData.data.transactions.nodes = [
+          { ...mockTransactionData.data.transaction, invoiceTemplate: 'special' } as (typeof periodData.data.transactions.nodes)[number],
+        ];
+
+        nock(API_URL)
+          .post(/\/graphql\/v2/)
+          .reply(200, JSON.stringify(periodData));
+
+        const response = await request(app)
+          .get('/receipts/period/test-user/test-host/2025-01-01/2025-12-31/receipt.pdf')
+          .set('Authorization', 'Bearer test-token');
+
+        expect(response.status).toBe(200);
+        expect(getRenderedTemplates().at(-1)).toEqual({
+          title: 'Special Receipt',
+          info: 'Thank you for your special contributions',
+        });
+      });
+
       test('should render effective dates in period receipts', async () => {
         const periodData = cloneDeep(mockPeriodData);
         periodData.data.transactions.totalCount = 3;
